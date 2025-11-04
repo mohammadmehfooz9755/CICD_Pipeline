@@ -1,0 +1,50 @@
+# .github/workflows/main.yml
+
+name: CI Pipeline - Test and Build
+
+# --- 1. Trigger ---
+on:
+  push:
+    branches: [ main, develop ] # Triggers the workflow on pushes to main or develop
+  pull_request:
+    branches: [ main ] # Optionally, runs on pull requests targeting main
+
+# --- 2. Define Jobs ---
+jobs:
+  build_and_test:
+    # Use the latest Ubuntu runner environment
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository Code
+        # The actions/checkout@v4 action gets a copy of your code
+        uses: actions/checkout@v4
+        
+      - name: Set up Node.js Environment
+        # The actions/setup-node action installs the specified Node.js version
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # Use a stable Node.js version (e.g., 18 or 20)
+          cache: 'npm' # Enables caching of node_modules to speed up subsequent builds
+          
+      - name: Install Dependencies
+        # Runs the npm install command
+        run: npm install
+        
+      # --- Continuous Integration (CI) Steps ---
+      - name: Run Tests
+        # Executes the 'test' script defined in package.json
+        run: npm test
+        # If npm test fails (exits with a non-zero code), the pipeline stops here.
+        
+      - name: Build Project for Production
+        # Executes the 'build' script (e.g., for React or Node compilation)
+        run: npm run build
+        
+      - name: Upload Build Artifact (Optional Deployment Prep)
+        # Saves the compiled 'build' directory so it can be used by subsequent jobs 
+        # or downloaded for manual deployment/verification.
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-build
+          path: build/ # Assumes your build output is in the 'build' folder
